@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1220" />
+    <title>お薬管理</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">本文へスキップ</a>
+
+    <header class="topbar" role="banner">
+      <div class="topbar__inner">
+        <div class="brand">
+          <div class="brand__title">お薬管理</div>
+          <div class="brand__sub" id="appSub">ローカル保存</div>
+        </div>
+        <div class="topbar__actions" aria-label="共通操作"></div>
+      </div>
+    </header>
+
+    <main id="main" class="container" role="main">
+      <section class="panel" id="viewToday" aria-labelledby="hToday">
+        <div class="panel__head">
+          <h1 id="hToday" class="h1">今日の服用状況</h1>
+          <div class="muted" id="todayDate"></div>
+        </div>
+
+        <div class="summary" role="status" aria-live="polite">
+          <div class="summary__kpi">
+            <div class="summary__label">今日の服用状況</div>
+            <div class="summary__value" id="todayKpi">0 / 0 完了</div>
+          </div>
+          <div class="summary__kpi">
+            <div class="summary__label">未服用</div>
+            <div class="summary__value" id="todayRemaining">0 件</div>
+          </div>
+        </div>
+
+        <div id="todaySections" aria-label="時間帯ごとの服用リスト"></div>
+        <div class="empty" id="todayEmpty" hidden>今日の服用予定はありません</div>
+      </section>
+
+      <section class="panel" id="viewHistory" aria-labelledby="hHistory" hidden>
+        <div class="panel__head">
+          <h1 id="hHistory" class="h1">服用履歴（過去90日）</h1>
+          <div class="muted">日付を押すと展開します</div>
+        </div>
+        <div class="list" id="historyList" aria-label="服用履歴の一覧"></div>
+        <div class="empty" id="historyEmpty" hidden>履歴がありません</div>
+      </section>
+
+      <section class="panel" id="viewMeds" aria-labelledby="hMeds" hidden>
+        <div class="panel__head panel__head--row">
+          <div>
+            <h1 id="hMeds" class="h1">薬一覧</h1>
+            <div class="muted">薬名の昇順で表示します</div>
+          </div>
+          <div class="row">
+            <button class="btn btn--primary" id="btnAddMed" type="button">＋追加</button>
+          </div>
+        </div>
+        <div class="list" id="medsList" aria-label="薬の一覧"></div>
+        <div class="empty" id="medsEmpty" hidden>薬が登録されていません。右下の「＋追加」から追加してください。</div>
+      </section>
+
+      <section class="panel" id="viewMedForm" aria-labelledby="hMedForm" hidden>
+        <div class="panel__head panel__head--row">
+          <div>
+            <h1 id="hMedForm" class="h1">薬登録</h1>
+            <div class="muted" id="medFormHint">入力して保存してください</div>
+          </div>
+          <div class="row">
+            <button class="btn" id="btnCancelMed" type="button">キャンセル</button>
+            <button class="btn btn--primary" id="btnSaveMed" type="button">保存</button>
+          </div>
+        </div>
+
+        <div class="form" aria-label="薬の情報">
+          <label class="field">
+            <div class="field__label">薬名 <span class="req">必須</span></div>
+            <input id="fName" class="input" type="text" maxlength="30" placeholder="例：血圧の薬" autocomplete="off" />
+            <div class="field__error" id="eName" hidden></div>
+          </label>
+
+          <label class="field">
+            <div class="field__label">1回あたりの用量 <span class="req">必須</span></div>
+            <input id="fDose" class="input" type="text" maxlength="20" placeholder="例：1錠 / 2カプセル" autocomplete="off" />
+            <div class="field__error" id="eDose" hidden></div>
+          </label>
+
+          <label class="field">
+            <div class="field__label">メモ <span class="opt">任意</span></div>
+            <textarea id="fNote" class="input" rows="3" maxlength="100" placeholder="例：食後すぐに飲む" autocomplete="off"></textarea>
+            <div class="field__error" id="eNote" hidden></div>
+          </label>
+
+          <div class="divider" role="separator" aria-label="スケジュール"></div>
+
+          <fieldset class="field">
+            <legend class="field__label">服用タイミング <span class="req">必須</span>（複数選択可）</legend>
+            <div class="timings" id="timingChecks" aria-label="服用タイミングの選択"></div>
+            <div class="field__error" id="eTimings" hidden></div>
+          </fieldset>
+        </div>
+
+        <div class="dangerZone" id="dangerZone" hidden>
+          <div class="dangerZone__title">削除</div>
+          <div class="dangerZone__desc">削除した薬の服用実績は履歴として残ります</div>
+          <button class="btn btn--danger" id="btnDeleteMed" type="button">削除</button>
+        </div>
+      </section>
+
+      <section class="panel" id="viewSettings" aria-labelledby="hSettings" hidden>
+        <div class="panel__head panel__head--row">
+          <div>
+            <h1 id="hSettings" class="h1">設定</h1>
+            <div class="muted">時間帯の重複は保存できません</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__label">文字サイズ</div>
+          <div class="seg" role="group" aria-label="文字サイズの選択">
+            <button class="btn" id="fontNormal" type="button">標準</button>
+            <button class="btn" id="fontLarge" type="button">大</button>
+            <button class="btn" id="fontXLarge" type="button">特大</button>
+          </div>
+          <div class="noteBox" role="status">現在: <span id="fontNow">標準</span></div>
+        </div>
+
+        <div class="divider" role="separator" aria-label="時間帯設定"></div>
+
+        <div class="grid2">
+          <div class="field">
+            <div class="field__label">朝</div>
+            <div class="row">
+              <select id="morningStart" class="input" aria-label="朝 開始"></select>
+              <span class="muted">〜</span>
+              <select id="morningEnd" class="input" aria-label="朝 終了"></select>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field__label">昼</div>
+            <div class="row">
+              <select id="noonStart" class="input" aria-label="昼 開始"></select>
+              <span class="muted">〜</span>
+              <select id="noonEnd" class="input" aria-label="昼 終了"></select>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field__label">夕</div>
+            <div class="row">
+              <select id="eveningStart" class="input" aria-label="夕 開始"></select>
+              <span class="muted">〜</span>
+              <select id="eveningEnd" class="input" aria-label="夕 終了"></select>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field__label">就寝前</div>
+            <div class="row">
+              <select id="bedtimeStart" class="input" aria-label="就寝前 開始"></select>
+              <span class="muted">〜</span>
+              <select id="bedtimeEnd" class="input" aria-label="就寝前 終了"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field__error" id="eRanges" hidden></div>
+
+        <div class="row" style="justify-content:flex-end; margin-top:12px">
+          <button class="btn btn--primary" id="btnSaveSettings" type="button">保存する</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottomnav" role="navigation" aria-label="画面ナビゲーション">
+      <button class="bottomnav__btn" id="navToday" type="button">
+        <span class="bottomnav__label">今日の服用</span>
+      </button>
+      <button class="bottomnav__btn" id="navMeds" type="button">
+        <span class="bottomnav__label">薬一覧</span>
+      </button>
+      <button class="bottomnav__btn" id="navHistory" type="button">
+        <span class="bottomnav__label">服用履歴</span>
+      </button>
+      <button class="bottomnav__btn" id="navSettings" type="button">
+        <span class="bottomnav__label">設定</span>
+      </button>
+    </nav>
+
+    <dialog class="dialog" id="confirmDialog" aria-labelledby="dlgTitle">
+      <form method="dialog" class="dialog__inner">
+        <h2 id="dlgTitle" class="dialog__title">確認</h2>
+        <p class="dialog__text" id="dlgText">よろしいですか？</p>
+        <div class="dialog__actions">
+          <button class="btn" id="dlgCancel" value="cancel" type="submit">キャンセル</button>
+          <button class="btn btn--danger" id="dlgOk" value="ok" type="submit">実行</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
